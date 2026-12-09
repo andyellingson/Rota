@@ -739,6 +739,11 @@
                     var lastOfMonth = firstOfMonth.AddMonths(1).AddDays(-1);
                     end = CalendarDates.StartOfWeek(lastOfMonth).AddDays(6 * 7);
                 }
+                else if (view == ViewMode.Day)
+                {
+                    start = current;
+                    end = current;
+                }
                 else
                 {
                     start = CalendarDates.StartOfWeek(current);
@@ -2336,13 +2341,18 @@
         }
 
         /// <summary>
-        /// Navigate to the previous time period (month or week depending on view) and reload reminders.
+        /// Navigate to the previous time period (month, week or day depending on view) and reload reminders.
         /// </summary>
         private async Task Prev()
         {
             try
             {
-                current = view == ViewMode.Month ? current.AddMonths(-1) : current.AddDays(-7);
+                current = view switch
+                {
+                    ViewMode.Month => current.AddMonths(-1),
+                    ViewMode.Day => current.AddDays(-1),
+                    _ => current.AddDays(-7)
+                };
                 await LoadReminders();
             }
             catch (Exception ex)
@@ -2361,13 +2371,18 @@
         }
 
         /// <summary>
-        /// Navigate to the next time period (month or week depending on view) and reload reminders.
+        /// Navigate to the next time period (month, week or day depending on view) and reload reminders.
         /// </summary>
         private async Task Next()
         {
             try
             {
-                current = view == ViewMode.Month ? current.AddMonths(1) : current.AddDays(7);
+                current = view switch
+                {
+                    ViewMode.Month => current.AddMonths(1),
+                    ViewMode.Day => current.AddDays(1),
+                    _ => current.AddDays(7)
+                };
                 await LoadReminders();
             }
             catch (Exception ex)

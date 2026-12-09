@@ -5,23 +5,10 @@
     <div class="calendar-header-tools mb-2">
         <div class="calendar-header-left"></div>
         <div class="calendar-header-center">
-            <strong class="calendar-title">Week Of @CalendarDates.StartOfWeek(Current).ToString("d", CultureInfo.CurrentCulture)</strong>
+            <strong class="calendar-title">@Title</strong>
         </div>
         <div class="calendar-header-actions">
-            <div class="btn-group" role="group" aria-label="View mode">
-                <button class="btn btn-sm @(View == ViewMode.Week ? "btn-primary" : "btn-outline-primary")"
-                        title="Switch to weekly calendar view"
-                        @onclick="() => OnViewChanged.InvokeAsync(ViewMode.Week)"
-                        aria-pressed="@(View == ViewMode.Week)">
-                    Week
-                </button>
-                <button class="btn btn-sm @(View == ViewMode.Month ? "btn-primary" : "btn-outline-primary")"
-                        title="Switch to monthly calendar view"
-                        @onclick="() => OnViewChanged.InvokeAsync(ViewMode.Month)"
-                        aria-pressed="@(View == ViewMode.Month)">
-                    Month
-                </button>
-            </div>
+            <CalendarViewModeToggle View="View" OnViewChanged="OnViewChanged" />
             <div class="month-nav" role="group" aria-label="Calendar navigation">
                 <button class="btn btn-sm btn-outline-secondary" title="Go to the previous period" @onclick="OnPrev">‹</button>
                 <button class="btn btn-sm btn-outline-secondary" title="Go to the next period" @onclick="OnNext">›</button>
@@ -31,7 +18,7 @@
     </div>
 
     <div class="week-grid">
-        @foreach (var d in Enumerable.Range(0, 7).Select(i => CalendarDates.StartOfWeek(Current).AddDays(i)))
+        @foreach (var d in CalendarDates.GetVisibleDays(View, Current))
         {
             var isToday = d == DateOnly.FromDateTime(DateTime.Today);
             var capturedDay = d;
@@ -98,4 +85,12 @@
 
     /// <summary>Raised when the user clicks print in the header.</summary>
     [Parameter] public EventCallback OnPrint { get; set; }
+
+    /// <summary>Header title for the active view (single day, work week or full week).</summary>
+    private string Title => View switch
+    {
+        ViewMode.Day => $"{Current.ToString("dddd", CultureInfo.CurrentCulture)} {Current.ToString("d", CultureInfo.CurrentCulture)}",
+        ViewMode.WorkWeek => $"Work Week Of {CalendarDates.GetVisibleDays(View, Current).First().ToString("d", CultureInfo.CurrentCulture)}",
+        _ => $"Week Of {CalendarDates.StartOfWeek(Current).ToString("d", CultureInfo.CurrentCulture)}"
+    };
 }

@@ -1,0 +1,30 @@
+@* Button group used in the calendar headers to switch between Day, Work Week, Week and Month views. *@
+<div class="btn-group" role="group" aria-label="View mode">
+    @foreach (var option in Options)
+    {
+        var mode = option.Mode;
+        <button class="btn btn-sm @(View == mode ? "btn-primary" : "btn-outline-primary")"
+                title="@option.Title"
+                @onclick="() => OnViewChanged.InvokeAsync(mode)"
+                aria-pressed="@(View == mode)">
+            @option.Label
+        </button>
+    }
+</div>
+
+@code {
+    /// <summary>Active view mode.</summary>
+    [Parameter] public ViewMode View { get; set; }
+
+    /// <summary>Raised when the user picks a different view mode.</summary>
+    [Parameter] public EventCallback<ViewMode> OnViewChanged { get; set; }
+
+    /// <summary>Available view options in display order.</summary>
+    private static readonly (ViewMode Mode, string Label, string Title)[] Options =
+    {
+        (ViewMode.Day, "Day", "Switch to single day calendar view"),
+        (ViewMode.WorkWeek, "Work Week", "Switch to work week (Mon-Fri) calendar view"),
+        (ViewMode.Week, "Week", "Switch to weekly calendar view"),
+        (ViewMode.Month, "Month", "Switch to monthly calendar view")
+    };
+}
