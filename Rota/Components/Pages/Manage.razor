@@ -628,6 +628,104 @@
     </div>
 </div>
 
+@* Work Item Template edit modal *@
+@if (showRotationModal)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered ww-modal-dialog modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@(editingRotation == null ? "Create New Work Item Template" : "Edit Work Item Template")</h5>
+                    <button type="button" class="btn-close" @onclick="CloseRotationModal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @if (showCreateRotation)
+                    {
+                        @if (!string.IsNullOrEmpty(rotationModalState.ModalError))
+                        {
+                            <div class="alert alert-danger" role="alert">@rotationModalState.ModalError</div>
+                        }
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Work Item Template Name</label>
+                            <input class="form-control" @bind="newRotationName" @bind:after="OnRotationChanged" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Available Schedules</label>
+                            <div class="work-item-template-schedule-options">
+                                @foreach (var schedule in schedules)
+                                {
+                                    <label class="form-check work-item-template-schedule-option" for="work-item-template-schedule-@schedule.Id">
+                                        <input class="form-check-input" type="checkbox" id="work-item-template-schedule-@schedule.Id"
+                                               checked="@selectedRotationScheduleIds.Contains(schedule.Id ?? string.Empty)"
+                                               @onchange="(e => ToggleRotationSchedule(schedule.Id, e.Value is bool selected && selected))" />
+                                        <span class="form-check-label">@schedule.Name</span>
+                                    </label>
+                                }
+                            </div>
+                            @if (selectedRotationScheduleIds.Count == 0)
+                            {
+                                <div class="text-danger small mt-1">Select at least one schedule.</div>
+                            }
+                        </div>
+
+                        <div class="mb-2">
+                            <strong>Work items</strong>
+                            <div class="text-muted small">Click a day to open its work item list. Click an existing work item to edit it.</div>
+                        </div>
+
+                        @* Week view for adding work items to weekdays *@
+                        <div class="week-grid mb-3">
+                            @{
+                                var today = DateOnly.FromDateTime(DateTime.Today);
+                                var start = StartOfWeek(today);
+                            }
+                            @foreach (var d in Enumerable.Range(0, 7).Select(i => start.AddDays(i)))
+                            {
+                                var dow = d.DayOfWeek;
+                                <div class="week-day-card card p-2" @onclick="(() => OpenRotationDayModal(dow))">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="fw-bold">@d.ToString("dddd")</div>
+                                    </div>
+                                    <div class="events">
+                                        @foreach (var s in newRotationWorkItems.Where(s => s.WorkDay == dow).OrderBy(s => s.Start))
+                                        {
+                                            <WorkItemCard WorkItem="s"
+                                                       UseWallClockTime="true"
+                                                       AssignedToDisplayName="@(employees.FirstOrDefault(e => e.Id == s.AssignedToUserId)?.DisplayName ?? employees.FirstOrDefault(e => e.Id == s.AssignedToUserId)?.Username ?? string.Empty)"
+                                                       AssignedToFirstName="@(employees.FirstOrDefault(e => e.Id == s.AssignedToUserId)?.FirstName ?? string.Empty)"
+                                                       AssignedToLastName="@(employees.FirstOrDefault(e => e.Id == s.AssignedToUserId)?.LastName ?? string.Empty)"
+                                                       OnEdit="@(EventCallback.Factory.Create<WorkItem>(this, EditRotationWorkItem))" />
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @* Footer: Delete on the left, Cancel + Save on the right *@
+                <div class="modal-footer">
+                    <div class="me-auto">
+                        @if (editingRotation != null)
+                        {
+                            <button class="btn btn-outline-danger" @onclick="DeleteCurrentRotation" disabled="@isBusy">
+                                Delete Work Item Template
+                            </button>
+                        }
+                    </div>
+                    <button class="btn btn-secondary" @onclick="CancelCreateRotation" disabled="@isBusy">Cancel</button>
+                    <button class="btn btn-primary" @onclick="SaveRotation" disabled="@(!hasRotationChanges || isBusy)">
+                        @(isBusy ? "Saving…" : "Save Work Item Template")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 @* Work Item Template day work item list modal *@
 @if (showRotationDayModal)
 {
