@@ -80,10 +80,18 @@
 }
 
 .schedule-card-title {
+    display: flex;
+    align-items: center;
+    min-width: 0;
     font-size: 1rem;
     font-weight: 600;
     color: var(--color-text-primary);
     white-space: nowrap;
+}
+
+/* Truncate only the schedule name so the badge and InfoTip bubble are not clipped. */
+.schedule-card-name {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
 }

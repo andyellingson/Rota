@@ -21,7 +21,7 @@
         <div class="card-body">
             <div class="d-flex align-items-center mb-4">
                 <div class="me-auto">
-                    <h4 class="mb-0">Manage Schedules</h4>
+                    <h4 class="mb-0">Manage Schedules<InfoTip Placement="right" Text="A schedule is a separate calendar of work items, such as one per location. Team members are assigned to schedules, and Auto Assign only uses people assigned to that schedule." /></h4>
                     <small class="manage-subtitle">Create and manage your work schedules</small>
                 </div>
                 <button class="btn btn-primary" @onclick="OpenCreateModal">
@@ -56,10 +56,11 @@
                         <div class="schedule-card @(schedule.IsDefault ? "schedule-card-default" : "")">
                             <div class="schedule-card-body">
                                 <div class="schedule-card-title">
-                                    @schedule.Name
+                                    <span class="schedule-card-name">@schedule.Name</span>
                                     @if (schedule.IsDefault)
                                     {
                                         <span class="badge bg-primary ms-2">Default</span>
+                                        <InfoTip Placement="right" Text="The default schedule is the one shown first when the Schedules calendar opens. Use Set Default on another schedule to change it." />
                                     }
                                 </div>
                                 @if (!string.IsNullOrEmpty(schedule.Description))
@@ -69,6 +70,7 @@
                                 <div class="schedule-card-meta">Created @schedule.CreatedAt.ToLocalTime().ToString("g")</div>
                             </div>
                             <div class="schedule-card-actions">
+                                <InfoTip Placement="left" Text="Set Default: show this schedule first on the calendar. Calendar: open this schedule's calendar. Edit: change its name, description or default status. Delete: permanently remove it (not available when it is your only schedule)." />
                                 @if (!schedule.IsDefault)
                                 {
                                     <button class="btn btn-sm btn-outline-primary" @onclick="(() => SetAsDefault(schedule))">
@@ -236,7 +238,7 @@
 <div class="container my-4">
     <div class="card shadow-sm">
         <div class="card-body">
-            <h4 class="mb-0">Manage Team</h4>
+            <h4 class="mb-0">Manage Team<InfoTip Placement="right" Text="Everything about who is on your team: the code people use to join, the roles (team member types) you use, and each member's settings used by Auto Assign." /></h4>
             <small class="manage-subtitle">Team code, roles and members for managing your team.</small>
 
             <hr class="my-3" />
@@ -244,7 +246,7 @@
             @* Team Code (nested card) *@
             <div class="card mb-3">
                 <div class="card-body p-3">
-                    <h6 class="mb-1">🏷️ Team Code</h6>
+                    <h6 class="mb-1">🏷️ Team Code<InfoTip Placement="right" Text="Your unique team identifier. Team members enter this code to link their account to your team; once linked they appear under Team Members below. Only share it with people you want on your team." /></h6>
                     <p class="manage-subtitle small mb-2">Share this code with any team members you'd like to invite to the team.</p>
                     <div class="d-flex gap-2 align-items-center">
                         <input class="form-control manager-code-input" value="@(_managerCode ?? string.Empty)" readonly onclick="this.select()" />
@@ -258,7 +260,7 @@
             @* Team Member Types (nested card) *@
             <div class="card mb-3">
                 <div class="card-body p-3">
-                    <h6 class="mb-1">🏷️ Team Member Types</h6>
+                    <h6 class="mb-1">🏷️ Team Member Types<InfoTip Placement="right" Text="Team member types are the roles on your team (e.g. Cook, Server). Each team member has one primary type and can have additional qualified types, and each work item requires a type. Auto Assign only gives a work item to someone whose type matches it." /></h6>
                     <p class="manage-subtitle small mb-2">Define the types of team members.</p>
 
                     @if (workerTypes.Count == 0)
@@ -283,9 +285,10 @@
                         <div class="alert alert-danger py-2">@workerTypeError</div>
                     }
 
-                    <div class="d-flex gap-2">
-                        <input class="form-control form-control-sm" style="max-width: 240px;" placeholder="New team member type name" @bind="newWorkerTypeName" @bind:event="oninput" @onkeydown="OnWorkerTypeKeyDown" />
+                    <div class="d-flex gap-2 align-items-center">
+                        <input class="form-control form-control-sm" style="max-width: 240px;" placeholder="New team member type name"
                         <button class="btn btn-sm btn-primary" @onclick="AddWorkerType" disabled="@(isBusy || string.IsNullOrWhiteSpace(newWorkerTypeName))">Add</button>
+                        <InfoTip Placement="right" Text="Type a name and press Add (or Enter) to create a new type. Click the X on a type to remove it. Team members or work items that still use a removed type keep their value but should be updated to a current type." />
                     </div>
                 </div>
             </div>
@@ -352,7 +355,7 @@
 
                                     <div class="team-detail-info-grid mt-3">
                                         <div class="team-detail-field" style="grid-row: 1; grid-column: 1;">
-                                            <label class="team-detail-label">Team Member Type</label>
+                                            <label class="team-detail-label">Team Member Type<InfoTip Placement="right" Text="The primary role this person fills. Auto Assign first matches unassigned work items to team members whose primary type equals the work item's type." /></label>
                                             <div class="d-flex gap-2 align-items-center mt-1">
                                                 <select class="form-select form-select-sm" style="min-width:220px;" @bind="selectedMemberTeamMemberType">
                                                     @foreach (var wt in workerTypes)
@@ -368,14 +371,14 @@
                                         </div>
 
                                         <div class="team-detail-field" style="grid-row: 1; grid-column: 2;">
-                                            <label class="team-detail-label small mb-1">Max hours / week</label>
+                                            <label class="team-detail-label small mb-1">Max hours / week<InfoTip Text="The most hours this person should work in a week. When 'Respect each worker's max hours per week' is enabled, Auto Assign skips them for any work item that would push them over this limit." /></label>
                                             <div class="d-flex gap-2 mt-1">
                                                 <input type="number" step="0.5" min="0" class="form-control form-control-sm" style="width:120px;" @bind="selectedMemberMaxHours" />
                                             </div>
                                         </div>
 
                                         <div class="team-detail-field" style="grid-row: 1; grid-column: 3;">
-                                            <label class="team-detail-label small mb-1">Work item Priority</label>
+                                            <label class="team-detail-label small mb-1">Work item Priority<InfoTip Placement="left" Text="Controls who Auto Assign picks first. Team members with a higher number are offered work items before those with a lower number. If several people share the same priority, work items rotate between them (round-robin) so the load is shared evenly. Lower-priority people are only used when nobody higher is eligible (e.g. unavailable, absent, or at max hours)." /></label>
                                             <div class="d-flex gap-2 mt-1 align-items-center">
                                                 <input type="number" step="1" min="0" class="form-control form-control-sm" style="width:100px;" @bind="selectedMemberPriority"
                                                        title="Higher number = assigned WorkItems first. Employees with equal priority share WorkItems in round-robin order." />
@@ -384,7 +387,7 @@
                                         </div>
 
                                         <div class="team-detail-field" style="grid-row: 3; grid-column: 1 / span 3;">
-                                            <label class="team-detail-label">Assigned Schedules</label>
+                                            <label class="team-detail-label">Assigned Schedules<InfoTip Placement="right" Text="The schedules this person belongs to. Auto Assign only considers them for work items on the schedules checked here." /></label>
                                             @if (schedules.Count == 0)
                                             {
                                                 <div class="team-member-no-avail mt-1">No schedules available.</div>
@@ -407,7 +410,7 @@
                                         </div>
 
                                         <div class="team-detail-field" style="grid-row: 2; grid-column: 1;">
-                                            <label class="team-detail-label">Weekly Availability</label>
+                                            <label class="team-detail-label">Weekly Availability<InfoTip Placement="right" Text="The times this person has said they can work each week. When 'Respect each worker's availability windows' is enabled, Auto Assign only gives them work items that fall fully inside these windows." /></label>
                                             @if (selectedMember.Availability.Count == 0)
                                             {
                                                 <div class="team-member-no-avail mt-1">No availability set.</div>
@@ -431,7 +434,7 @@
                                         </div>
 
                                         <div class="team-detail-field" style="grid-row: 2; grid-column: 2;">
-                                            <label class="team-detail-label">Upcoming Absences</label>
+                                            Click one to view or edit it.
                                             @{ var memberKey = selectedMember.Id ?? selectedMember.Username ?? string.Empty; upcomingAbsences.TryGetValue(memberKey, out var memberAbsences); }
                                             @if (memberAbsences == null || memberAbsences.Count == 0)
                                             {
@@ -475,7 +478,7 @@
                                         </div>
 
                                         <div class="team-detail-field" style="grid-row: 2; grid-column: 3;">
-                                            <label class="team-detail-label">Additional Qualified Types</label>
+                                            <label class="team-detail-label">Additional Qualified Types<InfoTip Placement="left" Text="Other roles this person can cover. When additional role coverage is enabled in Auto Assign Settings, they can be assigned to these work item types if no one with that primary type is available." /></label>
                                             @if (workerTypes.Count == 0)
                                             {
                                                 <div class="team-member-no-avail mt-1">No team member types available.</div>
@@ -529,7 +532,7 @@
         <div class="card-body">
             <div class="d-flex align-items-center mb-3">
                 <div class="me-auto">
-                    <h4 class="mb-0">Manage Work Item Templates</h4>
+                    <h4 class="mb-0">Manage Work Item Templates<InfoTip Placement="right" Text="A Work Item Template is a reusable week of work items (e.g. a standard shift pattern). Build it once here, then on the Schedules calendar select days and use Apply Template to copy its work items onto those days." /></h4>
                     <small class="manage-subtitle">Create customized templates that contain the desired work items</small>
                 </div>
                 <button class="btn btn-primary" @onclick="OpenCreateRotation" disabled="@(schedules.Count == 0)">
@@ -556,7 +559,7 @@
                     {
                         <div class="schedule-card">
                             <div class="schedule-card-body">
-                                <div class="schedule-card-title">@workItemTemplate.Name</div>
+                                <div class="schedule-card-title"><span class="schedule-card-name">@workItemTemplate.Name</span><InfoTip Placement="right" Text="Shows how many schedules this template can be applied to and how many work items it contains. Use Edit to change its name, schedules or work items, or Delete to remove the template." /></div>
                                 <div class="schedule-card-desc">Available on @workItemTemplate.ScheduleIds.Count schedule(s)</div>
                                 <div class="schedule-card-meta">@(rotationWorkItemCounts.GetValueOrDefault(workItemTemplate.Id ?? string.Empty, 0)) template WorkItem(s)</div>
                             </div>
@@ -575,7 +578,7 @@
 <div class="container my-4">
     <div class="card shadow-sm">
         <div class="card-body">
-            <h4 class="mb-0">⚙️ Auto Assign Settings</h4>
+            <h4 class="mb-0">⚙️ Auto Assign Settings<InfoTip Placement="right" Text="These rules control the Auto Assign action on the Schedules calendar, which fills unassigned work items with eligible team members. Changes take effect after you click Save." /></h4>
             <small class="manage-subtitle">Control how workers are automatically assigned to unassigned work items.</small>
 
             <hr class="my-3" />
@@ -583,32 +586,32 @@
             <div class="auto-assign-settings-grid">
                 <label class="form-check auto-assign-setting-item">
                     <input class="form-check-input" type="checkbox" @bind="autoAssignAllowMultiplePerDay" />
-                    <span class="form-check-label">Allow multiple work items per worker per day</span>
+                    <span class="form-check-label">Allow multiple work items per worker per day<InfoTip Placement="left" Text="When on, a team member can be given more than one work item on the same day (never overlapping in time). When off, each person gets at most one work item per day." /></span>
                 </label>
 
                 <label class="form-check auto-assign-setting-item">
                     <input class="form-check-input" type="checkbox" @bind="autoAssignRespectMaxHours" />
-                    <span class="form-check-label">Respect each worker's max hours per week</span>
+                    <span class="form-check-label">Respect each worker's max hours per week<InfoTip Placement="left" Text="When on, Auto Assign won't give someone a work item that would push their total for the week (Sunday-Saturday, including already-assigned work) over their Max hours / week." /></span>
                 </label>
 
                 <label class="form-check auto-assign-setting-item">
                     <input class="form-check-input" type="checkbox" @bind="autoAssignRespectAvailability" />
-                    <span class="form-check-label">Respect each worker's availability windows</span>
+                    <span class="form-check-label">Respect each worker's availability windows<InfoTip Placement="left" Text="When on, a team member is only assigned work items that fall completely inside their Weekly Availability." /></span>
                 </label>
 
                 <label class="form-check auto-assign-setting-item">
                     <input class="form-check-input" type="checkbox" @bind="autoAssignRespectApprovedAbsences" />
-                    <span class="form-check-label">Block assignment during approved absences</span>
+                    <span class="form-check-label">Block assignment during approved absences<InfoTip Placement="left" Text="When on, a team member is not assigned work items that overlap an approved absence. Pending or denied requests do not block assignment." /></span>
                 </label>
 
                 <label class="form-check auto-assign-setting-item">
                     <input class="form-check-input" type="checkbox" @bind="autoAssignEnableAdditionalRoleCoverage" />
-                    <span class="form-check-label">Use additional qualified roles for remaining unassigned work items</span>
+                    <span class="form-check-label">Use additional qualified roles for remaining unassigned work items<InfoTip Placement="left" Text="When on, team members can also be assigned work items matching their Additional Qualified Types, not just their primary Team Member Type." /></span>
                 </label>
 
                 <label class="form-check auto-assign-setting-item">
                     <input class="form-check-input" type="checkbox" @bind="autoAssignAdditionalRoleCoverageFallbackOnly" disabled="@(!autoAssignEnableAdditionalRoleCoverage)" />
-                    <span class="form-check-label">Run additional qualified-role coverage only after primary-role assignment</span>
+                    <span class="form-check-label">Run additional qualified-role coverage only after primary-role assignment<InfoTip Placement="left" Text="When on, everyone whose primary type matches is assigned first, and additional qualified members only fill what's left. When off, primary and additional qualified members compete together by priority. Requires the additional-roles setting." /></span>
                 </label>
             </div>
 

@@ -1,0 +1,28 @@
+@* Small "?" icon that shows explanatory help text on hover or keyboard focus. *@
+<span class="info-tip info-tip-@PlacementClass" tabindex="0" role="button" aria-label="@AriaLabel"
+      @onclick:preventDefault @onclick:stopPropagation>
+    ?
+    <span class="info-tip-bubble" role="tooltip">@Text</span>
+</span>
+
+@code {
+    /// <summary>The help text shown in the tooltip bubble.</summary>
+    [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+
+    /// <summary>Accessible label for screen readers; defaults to "More information".</summary>
+    [Parameter] public string AriaLabel { get; set; } = "More information";
+
+    /// <summary>
+    /// Horizontal direction the bubble opens: "center" (default), "left" (extends leftward,
+    /// for icons near the right edge) or "right" (extends rightward, for icons near the left edge).
+    /// </summary>
+    [Parameter] public string Placement { get; set; } = "center";
+
+    // Normalizes Placement so unexpected values fall back to centered.
+    private string PlacementClass => Placement?.Trim().ToLowerInvariant() switch
+    {
+        "left" => "left",
+        "right" => "right",
+        _ => "center"
+    };
+}
