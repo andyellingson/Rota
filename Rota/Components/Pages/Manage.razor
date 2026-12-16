@@ -287,6 +287,7 @@
 
                     <div class="d-flex gap-2 align-items-center">
                         <input class="form-control form-control-sm" style="max-width: 240px;" placeholder="New team member type name"
+                               @bind="newWorkerTypeName" @bind:event="oninput" @onkeydown="OnWorkerTypeKeyDown" disabled="@isBusy" />
                         <button class="btn btn-sm btn-primary" @onclick="AddWorkerType" disabled="@(isBusy || string.IsNullOrWhiteSpace(newWorkerTypeName))">Add</button>
                         <InfoTip Placement="right" Text="Type a name and press Add (or Enter) to create a new type. Click the X on a type to remove it. Team members or work items that still use a removed type keep their value but should be updated to a current type." />
                     </div>
@@ -434,7 +435,7 @@
                                         </div>
 
                                         <div class="team-detail-field" style="grid-row: 2; grid-column: 2;">
-                                            Click one to view or edit it.
+                                            <label class="team-detail-label">Upcoming Absences<InfoTip Placement="right" Text="Time off this person has coming up. Auto Assign won't give them work items that overlap an absence. Click one to view or edit it." /></label>
                                             @{ var memberKey = selectedMember.Id ?? selectedMember.Username ?? string.Empty; upcomingAbsences.TryGetValue(memberKey, out var memberAbsences); }
                                             @if (memberAbsences == null || memberAbsences.Count == 0)
                                             {
